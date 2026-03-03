@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+body{
+    background:#0f0f0f;
+    color:#fff;
+}
+.topbar{
+    background:#1a1a1a;
+    text-align:center;
+    padding:10px;
+    font-size:14px;
+    color:#aaa;
+}
+header{
+    background:#141414;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:5px 20px; /* ↓ diminuiu */
+    border-bottom:1px solid #222;
+}
+
+/* ESQUERDA */
+.left-area{
+    position:relative;
+}
+
+.left-area input{
+    width:320px;
+    padding:12px 15px;
+    background:#1c1c1c;
+    border:1px solid #333;
+    color:#fff;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+    transition:0.2s;
+}
+
+.left-area input:focus{
+    border-color:#ff3c00;
+}
+
+#searchResults{
+    position:absolute;
+    top:52px;
+    left:0;
+    width:320px;
+    background:#181818;
+    border:1px solid #222;
+    border-radius:8px;
+    display:none;
+    max-height:300px;
+    overflow-y:auto;
+    z-index:9999;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.search-item{
+    padding:12px;
+    cursor:pointer;
+    border-bottom:1px solid #222;
+    transition:0.2s;
+}
+
+.search-item:hover{
+    background:#222;
+}
+
+/* LOGO */
+.logo{
+    text-align:center;
+}
+.logo img{
+    height: 250px;;
+}
+
+/* DIREITA */
+.right-area{
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+.account-area{
+    font-size:14px;
+}
+.account-area a{
+    color:#ff3c00;
+    text-decoration:none;
+    font-weight:600;
+}
+.account-area span{
+    color:#aaa;
+}
+.cart{
+    position:relative;
+}
+.cart img{
+    width:28px;
+    cursor:pointer;
+}
+.cart span{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    background:#ff3c00;
+    font-size:12px;
+    padding:3px 6px;
+    border-radius:50%;
+}
+
+nav{
+    background:#111;
+    padding:15px 40px;
+    border-bottom:1px solid #222;
+}
+nav a{
+    color:#ccc;
+    text-decoration:none;
+    margin-right:25px;
+    font-size:14px;
+}
+nav a:hover{
+    color:#fff;
+}
+
+.hero{
+    width:100%;
+    display:flex;
+    justify-content:center;
+}
+.hero img{
+    width:100%;
+    max-height:60vh;
+    object-fit:contain;
+}
+
+.section-title{
+    padding:40px;
+    font-size:22px;
+    font-weight:600;
+}
+
+.products{
+    display:flex;
+    gap:25px;
+    padding:0 40px 60px 40px;
+    overflow-x:auto;
+    scroll-behavior:smooth;
+}
+
+.products::-webkit-scrollbar{
+    height:8px;
+}
+
+.products::-webkit-scrollbar-thumb{
+    background:#333;
+    border-radius:10px;
+}
+
+.card{
+    min-width:260px;   /* largura fixa */
+    max-width:260px;
+    height:420px;      /* altura fixa */
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.card img{
+    width:100%;
+    height:220px;        /* altura fixa da área da imagem */
+    object-fit:cover;    /* corta para caber */
+    border-radius:8px;
+} 
+
+.old-price{
+    text-decoration:line-through;
+    color:#777;
+    font-size:12px;
+}
+
+.price{
+    font-size:18px;
+    font-weight:600;
+}
+
+.btn{
+    display:block;
+    text-align:center;
+    margin-top:10px;
+    padding:10px;
+    background:#111;
+    border:1px solid #333;
+    color:#fff;
+    border-radius:6px;
+    text-decoration:none;
+}
+.btn:hover{
+    background:#ff3c00;
+}
+
+footer{
+    background:#111;
+    padding:30px;
+    text-align:center;
+    border-top:1px solid #222;
+    color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+USANDO O CODIGO "LOIRO10" VOCÊ GARANTE 10% DE DESCONTO EM QUALQUER COMPRA!
+</div>
+
+<header>
+
+    <!-- ESQUERDA -->
+    <div class="left-area">
+        <input type="text" id="searchInput" placeholder="O que você está buscando?">
+        <div id="searchResults"></div>
+    </div>
+
+    <!-- LOGO CENTRAL -->
+    <div class="logo">
+        <img src="img/image.png" alt="Loiro Imports">
+    </div>
+
+    <!-- DIREITA -->
+    <div class="right-area">
+
+        <div class="account-area" id="accountArea">
+            <a href="login.html">Faça Login</a>
+            <span> ou </span>
+            <a href="register.html">Registre-se</a>
+        </div>
+
+        <a href="carrinho.html" class="cart">
+            <img src="img/carrinho.png">
+            <span id="cart-count">0</span>
+        </a>
+
+    </div>
+
+</header>
+
+<nav>
+    <a href="index.html">Início</a>
+    <a href="produtos.html">Produtos</a>
+</nav>
+
+<div class="hero">
+    <img src="IMG/banner.jpg">
+</div>
+
+<div class="section-title">
+Em destaque
+</div>
+
+<div class="products" id="productsContainer"></div>
+
+<footer>
+© 2026 Loiro Imports - Todos os direitos reservados
+</footer>
+
+<!-- 🔥 FIREBASE SCRIPT -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { 
+  getAuth, 
+  onAuthStateChanged, 
+  signOut 
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+import { 
+  getFirestore, 
+  collection, 
+  getDocs 
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDXlaKYpZVwe4EzPRXHs4p1Gj6D3j56WCE",
+  authDomain: "loiro-imports.firebaseapp.com",
+  projectId: "loiro-imports"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const accountArea = document.getElementById("accountArea");
+const productsContainer = document.getElementById("productsContainer");
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+
+let todosProdutos = [];
+
+
+// =============================
+// 🔐 LOGIN
+// =============================
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+
+        let nome = user.displayName || user.email;
+
+        if (user.displayName) {
+            nome = user.displayName.split(" ")[0];
+        }
+
+        accountArea.innerHTML = `
+            <span style="color:#fff;font-weight:500;">Olá, ${nome}</span>
+            <span style="color:#666;"> | </span>
+            <a href="#" id="logoutBtn" style="color:#ff3c00;font-weight:600;">Logout</a>
+        `;
+
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.reload();
+        });
+
+    } else {
+
+        accountArea.innerHTML = `
+            <a href="login.html">Faça Login</a>
+            <span> ou </span>
+            <a href="register.html">Registre-se</a>
+        `;
+    }
+
+});
+
+
+// =============================
+// 🔥 CARREGAR PRODUTOS
+// =============================
+async function carregarProdutos() {
+
+    const querySnapshot = await getDocs(collection(db, "produtos"));
+
+    todosProdutos = [];
+
+    querySnapshot.forEach((docSnap) => {
+
+        const p = docSnap.data();
+
+        if (p.destaque === true) {   // 🔥 FILTRA SÓ DESTAQUE
+            todosProdutos.push({
+                id: docSnap.id,
+                ...p
+            });
+        }
+
+    });
+
+    renderizarProdutos(todosProdutos);
+}
+
+
+// =============================
+// 🎨 RENDERIZAR DESTAQUES
+// =============================
+function renderizarProdutos(lista){
+
+    productsContainer.innerHTML = "";
+
+    lista.forEach((p) => {
+
+        productsContainer.innerHTML += `
+            <div class="card">
+                <img src="${p.imagem}">
+                <h3>${p.nome}</h3>
+
+                ${p.precoAnterior ? `
+                    <div class="old-price">
+                        R$ ${p.precoAnterior.toFixed(2).replace(".",",")}
+                    </div>
+                ` : ""}
+
+                <div class="price">
+                    R$ ${p.precoAtual.toFixed(2).replace(".",",")}
+                </div>
+
+                <a href="produto.html?id=${p.id}" class="btn">
+                    Ver Produto
+                </a>
+            </div>
+        `;
+    });
+
+}
+
+
+// =============================
+// 🔎 PESQUISA DROPDOWN
+// =============================
+searchInput.addEventListener("input", () => {
+
+    const termo = searchInput.value.trim().toLowerCase();
+
+    if (!termo) {
+        searchResults.style.display = "none";
+        searchResults.innerHTML = "";
+        return;
+    }
+
+    const filtrados = todosProdutos.filter(p =>
+        p.nome.toLowerCase().includes(termo)
+    );
+
+    searchResults.innerHTML = "";
+
+    if (filtrados.length === 0) {
+        searchResults.innerHTML = "<div class='search-item'>Nenhum produto encontrado</div>";
+    } else {
+
+        filtrados.forEach(p => {
+
+            const item = document.createElement("div");
+            item.className = "search-item";
+
+            item.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="${p.imagem}" 
+                         style="width:50px;height:50px;object-fit:cover;border-radius:6px;">
+                    <div>
+                        <strong style="font-size:14px;">${p.nome}</strong><br>
+                        <span style="color:#aaa;font-size:13px;">
+                            R$ ${p.precoAtual.toFixed(2).replace(".",",")}
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            item.addEventListener("click", () => {
+                window.location.href = `produto.html?id=${p.id}`;
+            });
+
+            searchResults.appendChild(item);
+        });
+    }
+
+    searchResults.style.display = "block";
+});
+
+
+// =============================
+// 🛒 CONTADOR DO CARRINHO
+// =============================
+function atualizarContadorCarrinho() {
+
+    let cart = JSON.parse(localStorage.getItem("loiroCart")) || [];
+
+    let total = 0;
+
+    cart.forEach(item => {
+        total += item.quantity;
+    });
+
+    const contador = document.getElementById("cart-count");
+
+    if (contador) {
+        contador.textContent = total;
+    }
+}
+
+atualizarContadorCarrinho();
+carregarProdutos();
+
+</script>

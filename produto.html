@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produto - Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#0f0f0f;color:#fff;}
+
+.container{
+    max-width:1200px;
+    margin:60px auto;
+    padding:20px;
+}
+
+.produto-box{
+    display:flex;
+    gap:80px;
+    flex-wrap:wrap;
+}
+
+.produto-img{
+    flex:1;
+    min-width:350px;
+}
+
+.produto-img img{
+    width:100%;
+    border-radius:15px;
+}
+
+.produto-info{
+    flex:1;
+    min-width:350px;
+}
+
+.produto-info h1{
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.old-price{
+    text-decoration:line-through;
+    color:#888;
+    font-size:16px;
+}
+
+.price{
+    font-size:32px;
+    font-weight:800;
+    color:#00ff88;
+    margin:10px 0 20px 0;
+}
+
+.size-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.size-btn{
+    padding:10px 15px;
+    border:1px solid #333;
+    background:#181818;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+.size-btn:hover{
+    border:1px solid #00ff88;
+}
+
+.size-btn.selected{
+    background:#00ff88;
+    color:#000;
+    font-weight:600;
+}
+
+.qty-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.qty-box button{
+    width:35px;
+    height:35px;
+    background:#181818;
+    border:1px solid #333;
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.qty-box input{
+    width:60px;
+    text-align:center;
+    background:#181818;
+    border:1px solid #333;
+    color:#fff;
+    height:35px;
+}
+
+.buy-btn{
+    padding:18px;
+    width:100%;
+    background:#ff3c00;
+    border:none;
+    color:#fff;
+    font-size:18px;
+    font-weight:700;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.buy-btn:hover{
+    background:#ff2200;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="produto-container"></div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDXlaKYpZVwe4EzPRXHs4p1Gj6D3j56WCE",
+  authDomain: "loiro-imports.firebaseapp.com",
+  projectId: "loiro-imports"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const container = document.getElementById("produto-container");
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+if(!id){
+container.innerHTML = "<h2>Produto não encontrado</h2>";
+throw new Error("Sem ID");
+}
+
+const docRef = doc(db,"produtos",id);
+const docSnap = await getDoc(docRef);
+
+if(!docSnap.exists()){
+container.innerHTML = "<h2>Produto não encontrado</h2>";
+throw new Error("Produto não existe");
+}
+
+const p = docSnap.data();
+
+container.innerHTML = `
+<div class="produto-box">
+
+<div class="produto-img">
+<img src="${p.imagem}">
+</div>
+
+<div class="produto-info">
+
+<h1>${p.nome}</h1>
+
+<div style="color:#00ff88;font-weight:600;margin-bottom:8px;">
+★★★★★ (4.8)
+</div>
+
+<div class="old-price">
+R$ ${Number(p.precoAntigo || 0).toFixed(2).replace(".",",")}
+</div>
+
+<div class="price">
+R$ ${Number(p.precoAtual || 0).toFixed(2).replace(".",",")}
+</div>
+
+<div style="margin-bottom:15px;color:#ccc;">
+ou 6x de R$ ${(Number(p.precoAtual || 0)/6).toFixed(2).replace(".",",")} sem juros
+</div>
+
+<h4 style="margin-bottom:10px;">Escolha o tamanho</h4>
+
+<div class="size-grid">
+${p.tamanhos ? Object.keys(p.tamanhos).map(t=>{
+const estoque = p.tamanhos[t];
+return estoque > 0
+? `<div class="size-btn" data-size="${t}">${t}</div>`
+: `<div class="size-btn" style="opacity:.3;cursor:not-allowed;">${t}</div>`;
+}).join("") : ""}
+</div>
+
+<div class="qty-box">
+<button onclick="changeQty(-1)">-</button>
+<input type="number" id="qty" value="1" min="1">
+<button onclick="changeQty(1)">+</button>
+</div>
+
+<button class="buy-btn" onclick="addToCart()">
+Adicionar ao Carrinho
+</button>
+
+<div style="margin-top:20px;color:#aaa;font-size:14px;">
+🚚 Envio rápido para todo Brasil<br>
+🔒 Compra 100% segura<br>
+📦 Troca garantida em 7 dias
+</div>
+
+</div>
+`;
+
+let selectedSize = null;
+
+document.querySelectorAll(".size-btn").forEach(btn=>{
+btn.addEventListener("click",()=>{
+if(btn.style.cursor==="not-allowed") return;
+
+document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("selected"));
+btn.classList.add("selected");
+selectedSize = btn.dataset.size;
+});
+});
+
+window.changeQty = function(value){
+let input = document.getElementById("qty");
+let newValue = parseInt(input.value) + value;
+if(newValue >= 1){
+input.value = newValue;
+}
+}
+
+window.addToCart = function(){
+
+if(!selectedSize){
+alert("Selecione um tamanho");
+return;
+}
+
+let qty = parseInt(document.getElementById("qty").value);
+
+let cart = JSON.parse(localStorage.getItem("loiroCart"))||[];
+
+cart.push({
+id:id,
+name:p.nome,
+price:p.precoAtual,
+size:selectedSize,
+quantity:qty,
+img:p.imagem
+});
+
+localStorage.setItem("loiroCart",JSON.stringify(cart));
+
+window.location.href="carrinho.html";
+}
+
+</script>
+
+</body>
+</html>

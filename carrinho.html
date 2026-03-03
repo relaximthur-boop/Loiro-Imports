@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrinho - Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#0f0f0f;color:#fff;}
+
+header{
+background:#141414;
+padding:20px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #222;
+}
+
+.logo{font-size:22px;font-weight:800;}
+
+.container{padding:50px 80px;}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#181818;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+border:1px solid #222;
+}
+
+.cart-left{
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+.cart-left img{
+width:90px;
+border-radius:8px;
+}
+
+.remove-btn{
+background:#222;
+border:none;
+color:#ff3c00;
+padding:8px 15px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.summary{
+margin-top:40px;
+background:#181818;
+padding:25px;
+border-radius:10px;
+border:1px solid #222;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.checkout{
+background:#ff3c00;
+border:none;
+padding:12px 25px;
+color:#fff;
+border-radius:6px;
+cursor:pointer;
+}
+
+.empty{
+text-align:center;
+margin-top:100px;
+color:#aaa;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">LOIRO IMPORTS</div>
+<a href="produtos.html" style="color:#bbb;text-decoration:none;">Continuar Comprando</a>
+</header>
+
+<div class="container">
+<h2 style="margin-bottom:30px;">Carrinho de Compras</h2>
+
+<div id="cartItems"></div>
+<div id="cartSummary"></div>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+let cart = JSON.parse(localStorage.getItem("loiroCart")) || [];
+const cartItems = document.getElementById("cartItems");
+const cartSummary = document.getElementById("cartSummary");
+
+function renderCart(){
+
+cartItems.innerHTML = "";
+cartSummary.innerHTML = "";
+
+if(cart.length === 0){
+cartItems.innerHTML = `
+<div class="empty">
+<p>Seu carrinho está vazio</p>
+</div>
+`;
+return;
+}
+
+let total = 0;
+
+cart.forEach((item,index)=>{
+
+let subtotal = item.price * item.quantity;
+total += subtotal;
+
+cartItems.innerHTML += `
+<div class="cart-item">
+<div class="cart-left">
+<img src="${item.img}">
+<div>
+<h4>${item.name}</h4>
+<p>Tamanho: ${item.size}</p>
+<p>Qtd: ${item.quantity}</p>
+<p>Subtotal: R$ ${subtotal.toFixed(2).replace(".",",")}</p>
+</div>
+</div>
+<button class="remove-btn" onclick="removeItem(${index})">Remover</button>
+</div>
+`;
+});
+
+cartSummary.innerHTML = `
+<div class="summary">
+<h3>Total: R$ ${total.toFixed(2).replace(".",",")}</h3>
+<button class="checkout" onclick="finalizarCompra()">Finalizar Compra</button>
+</div>
+`;
+}
+
+window.removeItem = function(index){
+cart.splice(index,1);
+localStorage.setItem("loiroCart", JSON.stringify(cart));
+renderCart();
+}
+
+renderCart();
+
+});
+
+function finalizarCompra(){
+
+let cart = JSON.parse(localStorage.getItem("loiroCart")) || [];
+
+if(cart.length === 0){
+alert("Carrinho vazio");
+return;
+}
+
+// 🔥 GARANTE QUE O CARRINHO FICA SALVO
+localStorage.setItem("loiroCart", JSON.stringify(cart));
+
+// 👉 AGORA VAI PRO CHECKOUT
+window.location.href = "checkout.html";
+}
+
+</script>
+
+</body>
+</html>

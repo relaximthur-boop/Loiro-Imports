@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produtos - Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins', sans-serif;
+}
+
+body{
+background:#0f0f0f;
+color:#fff;
+}
+
+header{
+background:#141414;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+border-bottom:1px solid #222;
+}
+
+.logo{
+font-size:24px;
+font-weight:800;
+}
+
+.cart{
+position:relative;
+cursor:pointer;
+text-decoration:none;
+color:white;
+}
+
+.cart span{
+position:absolute;
+top:-8px;
+right:-10px;
+background:#ff3c00;
+padding:3px 6px;
+font-size:12px;
+border-radius:50%;
+}
+
+nav{
+background:#111;
+padding:15px 40px;
+border-bottom:1px solid #222;
+}
+
+nav a{
+color:#ccc;
+text-decoration:none;
+margin-right:25px;
+font-size:14px;
+transition:0.3s;
+}
+
+nav a:hover{
+color:#fff;
+}
+
+.products-grid{
+padding:60px 40px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:30px;
+}
+
+.product-card{
+background:#181818;
+padding:20px;
+border-radius:12px;
+border:1px solid #222;
+transition:0.3s;
+text-align:center;
+height:420px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+}
+
+.product-card:hover{
+background:#202020;
+transform:translateY(-6px);
+}
+
+.product-card h4{
+font-size:15px;
+margin-bottom:10px;
+}
+
+.price{
+font-size:18px;
+font-weight:600;
+margin-bottom:15px;
+}
+
+.buy-btn{
+width:100%;
+padding:12px;
+background:#111;
+border:1px solid #333;
+color:#fff;
+border-radius:8px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.img-box{
+width:100%;
+height:250px;
+overflow:hidden;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.img-box img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.buy-btn:hover{
+background:#ff3c00;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">LOIRO IMPORTS</div>
+
+<a href="carrinho.html" class="cart">
+🛒
+<span id="cart-count">0</span>
+</a>
+</header>
+
+<nav>
+<a href="index.html">Início</a>
+<a href="produtos.html">Produtos</a>
+<a href="#">Contato</a>
+<a href="#">Rastreio</a>
+</nav>
+
+<section class="products-grid" id="products-container">
+</section>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDXlaKYpZVwe4EzPRXHs4p1Gj6D3j56WCE",
+  authDomain: "loiro-imports.firebaseapp.com",
+  projectId: "loiro-imports"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const container = document.getElementById("products-container");
+
+let todosProdutos = [];
+let categoriaAtiva = "Todas";
+
+// 🔥 CARREGAR PRODUTOS
+async function carregarProdutos(){
+  const querySnapshot = await getDocs(collection(db,"produtos"));
+  todosProdutos = [];
+
+  querySnapshot.forEach((docSnap)=>{
+    const p = docSnap.data();
+    todosProdutos.push({
+      id: docSnap.id,
+      ...p
+    });
+  });
+
+  renderizarProdutos(todosProdutos);
+}
+
+// 🎨 RENDERIZAR
+function renderizarProdutos(lista){
+  container.innerHTML = "";
+
+  if(lista.length === 0){
+    container.innerHTML = "<p>Nenhum produto encontrado.</p>";
+    return;
+  }
+
+  lista.forEach((p)=>{
+    container.innerHTML += `
+      <div class="product-card">
+        <div class="img-box">
+          <img src="${p.imagem}">
+        </div>
+        <h4>${p.nome}</h4>
+        <div class="price">
+          R$ ${Number(p.precoAtual || 0).toFixed(2).replace(".",",")}
+        </div>
+        <button class="buy-btn"
+        onclick="window.location.href='produto.html?id=${p.id}'">
+          Ver Produto
+        </button>
+      </div>
+    `;
+  });
+}
+
+// =============================
+// 📂 ÁREA DE FILTROS (CATEGORIA + PREÇO)
+// =============================
+
+const filtroBtn = document.createElement("button");
+filtroBtn.textContent = "Categorias";
+filtroBtn.style.padding = "12px";
+filtroBtn.style.margin = "40px";
+filtroBtn.style.background = "#1c1c1c";
+filtroBtn.style.border = "1px solid #333";
+filtroBtn.style.color = "#fff";
+filtroBtn.style.borderRadius = "8px";
+filtroBtn.style.cursor = "pointer";
+
+const filtroBox = document.createElement("div");
+filtroBox.style.display = "none";
+filtroBox.style.marginLeft = "40px";
+filtroBox.style.marginBottom = "20px";
+filtroBox.style.display = "none";
+filtroBox.style.gap = "40px";
+filtroBox.style.flexWrap = "wrap";
+filtroBox.style.alignItems = "flex-start";
+
+// CONTAINER CATEGORIAS
+const categoriaBox = document.createElement("div");
+const categorias = ["Todas","Tenis","Camisas","Conjuntos"];
+
+categorias.forEach(cat=>{
+  const btn = document.createElement("button");
+  btn.textContent = cat;
+  btn.style.marginRight = "10px";
+  btn.style.marginBottom = "10px";
+  btn.style.padding = "8px 12px";
+  btn.style.background = "#181818";
+  btn.style.border = "1px solid #333";
+  btn.style.color = "#fff";
+  btn.style.borderRadius = "6px";
+  btn.style.cursor = "pointer";
+
+  btn.addEventListener("click",()=>{
+    categoriaAtiva = cat;
+    aplicarFiltros();
+  });
+
+  categoriaBox.appendChild(btn);
+});
+
+// CONTAINER FAIXA DE PREÇO
+const priceBox = document.createElement("div");
+priceBox.style.display = "flex";
+priceBox.style.flexDirection = "column";
+priceBox.style.minWidth = "250px";
+
+const priceLabel = document.createElement("label");
+priceLabel.textContent = "Faixa de Preço";
+priceLabel.style.marginBottom = "8px";
+priceLabel.style.fontSize = "14px";
+priceLabel.style.color = "#aaa";
+
+const priceInputs = document.createElement("div");
+priceInputs.style.display = "flex";
+priceInputs.style.alignItems = "center";
+priceInputs.style.gap = "10px";
+
+const minPrice = document.createElement("input");
+minPrice.type = "number";
+minPrice.placeholder = "Min";
+minPrice.style.flex = "1";
+minPrice.style.padding = "8px";
+minPrice.style.background = "#1c1c1c";
+minPrice.style.border = "1px solid #333";
+minPrice.style.color = "#fff";
+minPrice.style.borderRadius = "6px";
+
+const arrow = document.createElement("span");
+arrow.textContent = "→";
+arrow.style.color = "#777";
+
+const maxPrice = document.createElement("input");
+maxPrice.type = "number";
+maxPrice.placeholder = "Max";
+maxPrice.style.flex = "1";
+maxPrice.style.padding = "8px";
+maxPrice.style.background = "#1c1c1c";
+maxPrice.style.border = "1px solid #333";
+maxPrice.style.color = "#fff";
+maxPrice.style.borderRadius = "6px";
+
+priceInputs.appendChild(minPrice);
+priceInputs.appendChild(arrow);
+priceInputs.appendChild(maxPrice);
+
+priceBox.appendChild(priceLabel);
+priceBox.appendChild(priceInputs);
+
+// JUNTAR TUDO
+filtroBox.appendChild(categoriaBox);
+filtroBox.appendChild(priceBox);
+
+filtroBtn.addEventListener("click",()=>{
+  if(filtroBox.style.display === "none"){
+    filtroBox.style.display = "flex";
+  } else {
+    filtroBox.style.display = "none";
+  }
+});
+
+document.body.insertBefore(filtroBtn, container);
+document.body.insertBefore(filtroBox, container);
+
+// =============================
+// 🔎 BUSCA
+// =============================
+
+const searchBar = document.createElement("input");
+
+searchBar.placeholder = "Buscar produto...";
+searchBar.style.width = "100%";
+searchBar.style.maxWidth = "400px";
+searchBar.style.padding = "12px";
+searchBar.style.margin = "0 40px 20px 40px";
+searchBar.style.background = "#1c1c1c";
+searchBar.style.border = "1px solid #333";
+searchBar.style.color = "#fff";
+searchBar.style.borderRadius = "8px";
+searchBar.style.outline = "none";
+
+document.body.insertBefore(searchBar, container);
+
+searchBar.addEventListener("input", aplicarFiltros);
+minPrice.addEventListener("input", aplicarFiltros);
+maxPrice.addEventListener("input", aplicarFiltros);
+
+// =============================
+// 🔥 FILTRO UNIFICADO
+// =============================
+
+function aplicarFiltros(){
+
+  let lista = [...todosProdutos];
+
+  if(categoriaAtiva !== "Todas"){
+    lista = lista.filter(p => p.categoria === categoriaAtiva);
+  }
+
+  const termo = searchBar.value.trim().toLowerCase();
+
+  if(termo){
+    lista = lista.filter(p =>
+      p.nome.toLowerCase().includes(termo)
+    );
+  }
+
+  const min = Number(minPrice.value);
+  const max = Number(maxPrice.value);
+
+  if(min){
+    lista = lista.filter(p => Number(p.precoAtual) >= min);
+  }
+
+  if(max){
+    lista = lista.filter(p => Number(p.precoAtual) <= max);
+  }
+
+  renderizarProdutos(lista);
+}
+
+// 🛒 CONTADOR
+function atualizarContadorCarrinho() {
+  let cart = JSON.parse(localStorage.getItem("loiroCart")) || [];
+  let total = 0;
+  cart.forEach(item => total += item.quantity);
+  document.getElementById("cart-count").textContent = total;
+}
+
+atualizarContadorCarrinho();
+carregarProdutos();
+
+</script>
+
+</body>
+</html>

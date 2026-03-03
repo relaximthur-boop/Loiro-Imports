@@ -1,0 +1,264 @@
+  <!DOCTYPE html>
+  <html lang="pt-br">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin - Loiro Imports</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+  body{background:#0f0f0f;color:#fff;padding:40px;}
+  h1{margin-bottom:30px;}
+
+  input, select{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  background:#181818;
+  border:1px solid #333;
+  color:#fff;
+  }
+
+  button{
+  padding:10px 15px;
+  background:#ff3c00;
+  border:none;
+  color:#fff;
+  cursor:pointer;
+  margin-top:5px;
+  }
+
+  button:hover{background:#ff2200;}
+  .card{background:#181818;padding:15px;margin-top:15px;border:1px solid #222;}
+  .delete-btn{background:#444;margin-top:10px;}
+  .logout{background:#333;float:right;}
+  .label{font-size:14px;margin-bottom:3px;display:block;color:#aaa;}
+  .tamanho-box{display:flex;gap:10px;margin-bottom:10px;}
+  .tamanho-box input{margin:0;}
+  </style>
+  </head>
+
+  <body>
+
+  <button class="logout" id="logoutBtn">Sair</button>
+  <h1>Painel Admin</h1>
+
+  <h3>Cadastrar Produto</h3>
+
+  <label class="label">Nome</label>
+  <input type="text" id="nome">
+
+  <label class="label">Preço anterior</label>
+  <input type="number" id="precoAnterior" step="0.01">
+
+  <label class="label">Preço atual</label>
+  <input type="number" id="precoAtual" step="0.01">
+
+  <label class="label">Imagem</label>
+  <input type="text" id="imagem">
+
+  <label class="label">Categoria</label>
+  <select id="categoria">
+    <option value="">Selecione uma categoria</option>
+    <option value="Tenis">Tênis</option>
+    <option value="Camisas">Camisas</option>
+    <option value="Conjuntos">Conjuntos</option>
+  </select>
+
+  <hr style="margin:20px 0;border-color:#222;">
+
+  <h3>Tamanhos e Estoque</h3>
+
+  <div id="tamanhosContainer"></div>
+
+  <div class="tamanho-box">
+    <input type="text" id="novoTamanho" placeholder="Ex: 38">
+    <input type="number" id="novoEstoque" placeholder="Estoque">
+    <button id="addTamanho">Adicionar</button>
+  </div>
+
+  <label class="label">Produto em destaque?</label>
+<select id="destaque">
+  <option value="nao">Não</option>
+  <option value="sim">Sim</option>
+</select>
+
+  <button id="addBtn">Cadastrar Produto</button>
+
+  <hr style="margin:40px 0;border-color:#222;">
+
+  <h3>Produtos Cadastrados</h3>
+  <div id="listaProdutos"></div>
+
+  <script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { 
+    getFirestore, 
+    collection, 
+    addDoc, 
+    onSnapshot, 
+    deleteDoc, 
+    doc, 
+    updateDoc 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  import { 
+    getAuth, 
+    onAuthStateChanged, 
+    signOut 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDXlaKYpZVwe4EzPRXHs4p1Gj6D3j56WCE",
+    authDomain: "loiro-imports.firebaseapp.com",
+    projectId: "loiro-imports"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  onAuthStateChanged(auth, (user)=>{
+    if(!user || user.email !== "loiroimports@gmail.com"){
+      window.location.href = "index.html";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async ()=>{
+    await signOut(auth);
+    window.location.href = "login.html";
+  });
+
+  let tamanhos = {};
+
+  document.getElementById("addTamanho").addEventListener("click", ()=>{
+
+    const tamanho = document.getElementById("novoTamanho").value;
+    const estoque = Number(document.getElementById("novoEstoque").value);
+
+    if(!tamanho || estoque < 0){
+      alert("Preencha corretamente");
+      return;
+    }
+
+    tamanhos[tamanho] = estoque;
+    renderTamanhos();
+
+    document.getElementById("novoTamanho").value="";
+    document.getElementById("novoEstoque").value="";
+  });
+
+  function renderTamanhos(){
+    const container = document.getElementById("tamanhosContainer");
+    container.innerHTML="";
+
+    Object.keys(tamanhos).forEach(t=>{
+      container.innerHTML += `
+        <div class="card">
+          Tamanho: ${t} | Estoque: ${tamanhos[t]}
+          <button onclick="removerTamanho('${t}')">Remover</button>
+        </div>
+      `;
+    });
+  }
+
+  window.removerTamanho = function(t){
+    delete tamanhos[t];
+    renderTamanhos();
+  }
+
+  document.getElementById("addBtn").addEventListener("click", async ()=>{
+
+    const nome = document.getElementById("nome").value;
+    const precoAnterior = Number(document.getElementById("precoAnterior").value);
+    const precoAtual = Number(document.getElementById("precoAtual").value);
+    const imagem = document.getElementById("imagem").value;
+    const categoria = document.getElementById("categoria").value;
+
+    if(!nome || !precoAtual || !imagem || !categoria){
+      alert("Preencha os campos obrigatórios");
+      return;
+    }
+
+const destaqueSelect = document.getElementById("destaque").value;
+
+await addDoc(collection(db,"produtos"),{
+  nome,
+  precoAnterior,
+  precoAtual,
+  imagem,
+  categoria,
+  tamanhos,
+  destaque: destaqueSelect === "sim"
+});
+
+    alert("Produto cadastrado!");
+    location.reload();
+  });
+
+  const lista = document.getElementById("listaProdutos");
+
+  onSnapshot(collection(db,"produtos"), (snapshot)=>{
+
+    lista.innerHTML="";
+
+    snapshot.forEach(docSnap=>{
+      const p = docSnap.data();
+      const id = docSnap.id;
+
+      let tamanhosHTML = "";
+
+      if(p.tamanhos){
+        Object.keys(p.tamanhos).forEach(t=>{
+          tamanhosHTML += `
+            <div>
+              ${t} - Estoque: 
+              <input type="number" value="${p.tamanhos[t]}" 
+              onchange="atualizarEstoque('${id}','${t}',this.value)">
+            </div>
+          `;
+        });
+      }
+
+lista.innerHTML += `
+  <div class="card">
+    <strong>${p.nome}</strong><br>
+    Categoria: ${p.categoria || "Não definida"}<br>
+    R$ ${p.precoAtual.toFixed(2)}<br>
+    Destaque: 
+    <select onchange="alterarDestaque('${id}', this.value)">
+      <option value="sim" ${p.destaque === true ? "selected" : ""}>Sim</option>
+      <option value="nao" ${p.destaque !== true ? "selected" : ""}>Não</option>
+    </select>
+    <br><br>
+    ${tamanhosHTML}
+    <button class="delete-btn" onclick="deletar('${id}')">Excluir</button>
+  </div>
+`;
+    });
+
+  });
+
+  window.atualizarEstoque = async function(id, tamanho, valor){
+    await updateDoc(doc(db,"produtos",id),{
+      [`tamanhos.${tamanho}`]: Number(valor)
+    });
+  }
+
+  window.deletar = async function(id){
+    await deleteDoc(doc(db,"produtos",id));
+  }
+
+  window.alterarDestaque = async function(id, valor){
+  await updateDoc(doc(db,"produtos",id),{
+    destaque: valor === "sim"
+  });
+}
+
+  </script>
+
+  </body>
+  </html>

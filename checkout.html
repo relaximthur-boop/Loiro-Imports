@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finalizar Compra - Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:#0f0f0f;
+color:#fff;
+}
+
+header{
+padding:30px 0;
+text-align:center;
+border-bottom:1px solid #1f1f1f;
+}
+
+header img{
+width:160px;
+}
+
+.voltar{
+display:inline-block;
+margin:20px;
+color:#00ff88;
+text-decoration:none;
+font-weight:600;
+}
+
+.voltar:hover{
+text-decoration:underline;
+}
+
+.container{
+max-width:500px;
+margin:40px auto;
+background:#181818;
+padding:30px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+h2{
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+background:#0f0f0f;
+border:1px solid #333;
+border-radius:8px;
+color:#fff;
+}
+
+input:focus{
+outline:none;
+border:1px solid #00ff88;
+}
+
+h3{
+margin-top:25px;
+margin-bottom:15px;
+}
+
+#resumo p{
+margin-bottom:8px;
+color:#ccc;
+}
+
+hr{
+border:1px solid #222;
+margin:10px 0;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:20px;
+background:#ff3c00;
+border:none;
+border-radius:10px;
+color:#fff;
+font-weight:700;
+font-size:16px;
+cursor:pointer;
+transition:.2s;
+}
+
+button:hover{
+background:#ff2200;
+}
+</style>
+</head>
+<body>
+
+<header>
+<img src="img/image.png" alt="Loiro Imports">
+</header>
+
+<a href="produtos.html" class="voltar">← Voltar para loja</a>
+
+<div class="container">
+<h2>Endereço de Entrega</h2>
+
+<input id="nome" placeholder="Nome completo">
+<input id="telefone" placeholder="Telefone">
+<input id="cep" placeholder="CEP">
+<input id="rua" placeholder="Rua">
+<input id="numero" placeholder="Número">
+<input id="bairro" placeholder="Bairro">
+<input id="cidade" placeholder="Cidade">
+
+<h3>Resumo do Pedido</h3>
+<div id="resumo"></div>
+
+<h3>Cupom de desconto</h3>
+<input id="cupom">
+<button type="button" onclick="aplicarCupom()">Aplicar cupom</button>
+<p id="msgCupom"></p>
+
+<button type="button" onclick="finalizarCompra()">Ir para pagamento</button>
+</div>
+
+<script>
+
+// ===============================
+// 🛒 PEGAR CARRINHO
+// ===============================
+const cart = JSON.parse(localStorage.getItem("loiroCart")) || [];
+
+const resumoDiv = document.getElementById("resumo");
+
+let total = 0;
+let descontoAplicado = 0;
+let codigoCupom = null;
+
+if(cart.length === 0){
+  resumoDiv.innerHTML = "<p>Carrinho vazio.</p>";
+} else {
+
+  cart.forEach(item => {
+
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    resumoDiv.innerHTML += `
+      <p>
+        ${item.name} - Tam ${item.size} |
+        Qtd: ${item.quantity} |
+        R$ ${Number(subtotal).toFixed(2).replace(".",",")}
+      </p>
+    `;
+  });
+
+  atualizarTotal();
+}
+
+// ===============================
+// 🎟 FUNÇÃO ATUALIZAR TOTAL
+// ===============================
+function atualizarTotal(){
+
+  let totalFinal = total;
+
+  if(descontoAplicado > 0){
+    totalFinal = total - (total * (descontoAplicado / 100));
+  }
+
+  resumoDiv.innerHTML += `
+    <hr>
+    <p><strong>Total: R$ ${Number(totalFinal).toFixed(2).replace(".",",")}</strong></p>
+  `;
+}
+
+// ===============================
+// 🎟 APLICAR CUPOM
+// ===============================
+function aplicarCupom(){
+
+  const cupom = document.getElementById("cupom").value.trim().toUpperCase();
+  const msg = document.getElementById("msgCupom");
+
+  if(cupom === "LOIRO10"){
+    descontoAplicado = 10;
+    codigoCupom = cupom;
+    msg.innerHTML = "Cupom aplicado: 10% de desconto ✅";
+    msg.style.color = "lime";
+  }
+  else{
+    descontoAplicado = 0;
+    codigoCupom = null;
+    msg.innerHTML = "Cupom inválido ❌";
+    msg.style.color = "red";
+  }
+
+  resumoDiv.innerHTML = "";
+  total = 0;
+
+  cart.forEach(item => {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    resumoDiv.innerHTML += `
+      <p>
+        ${item.name} - Tam ${item.size} |
+        Qtd: ${item.quantity} |
+        R$ ${Number(subtotal).toFixed(2).replace(".",",")}
+      </p>
+    `;
+  });
+
+  atualizarTotal();
+}
+
+// ===============================
+// 🚀 FINALIZAR COMPRA
+// ===============================
+async function finalizarCompra() {
+
+  const cliente = {
+    nome: document.getElementById("nome").value.trim(),
+    telefone: document.getElementById("telefone").value.trim(),
+    cep: document.getElementById("cep").value.trim(),
+    rua: document.getElementById("rua").value.trim(),
+    numero: document.getElementById("numero").value.trim(),
+    bairro: document.getElementById("bairro").value.trim(),
+    cidade: document.getElementById("cidade").value.trim()
+  };
+
+  // ===============================
+  // 🔎 VALIDAÇÃO
+  // ===============================
+
+  function apenasLetras(texto){
+    return /^[A-Za-zÀ-ÿ\s]{3,}$/.test(texto);
+  }
+
+  function apenasNumeros(texto){
+    return /^[0-9]+$/.test(texto);
+  }
+
+  function validarCEP(cep){
+    return /^[0-9]{8}$/.test(cep.replace(/\D/g,""));
+  }
+
+  if(!apenasLetras(cliente.nome)){
+    alert("Digite um nome válido.");
+    return;
+  }
+
+  if(!apenasNumeros(cliente.telefone) || cliente.telefone.length < 10){
+    alert("Telefone inválido.");
+    return;
+  }
+
+  if(!validarCEP(cliente.cep)){
+    alert("CEP inválido (apenas números, 8 dígitos).");
+    return;
+  }
+
+  if(cliente.rua.length < 3){
+    alert("Rua inválida.");
+    return;
+  }
+
+  if(!apenasNumeros(cliente.numero)){
+    alert("Número inválido.");
+    return;
+  }
+
+  if(cliente.bairro.length < 3){
+    alert("Bairro inválido.");
+    return;
+  }
+
+  if(!apenasLetras(cliente.cidade)){
+    alert("Cidade inválida.");
+    return;
+  }
+
+  if(cart.length === 0){
+    alert("Carrinho vazio.");
+    return;
+  }
+
+  try {
+
+    const response = await fetch("http://localhost:3000/create_preference", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cart, cliente, codigoCupom })
+    });
+
+    const data = await response.json();
+
+    if(data.init_point){
+      window.location.href = data.init_point;
+    } else {
+      alert("Erro ao gerar pagamento.");
+      console.log(data);
+    }
+
+  } catch (error) {
+    console.error("Erro:", error);
+    alert("Erro ao conectar com o servidor.");
+  }
+
+}
+
+</script>
+
+</body>
+</html>

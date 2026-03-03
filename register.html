@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro - Loiro Imports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:#0f0f0f;
+color:#fff;
+}
+
+/* TOPBAR */
+.topbar{
+background:#1a1a1a;
+text-align:center;
+padding:10px;
+font-size:14px;
+color:#aaa;
+}
+
+/* HEADER */
+header{
+background:#141414;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:20px 40px;
+border-bottom:1px solid #222;
+}
+
+.left-area{width:200px;}
+
+.logo{
+flex:1;
+text-align:center;
+}
+
+.logo img{
+height:160px;
+}
+
+.right-area{width:200px;}
+
+/* NAV */
+nav{
+background:#111;
+padding:15px 40px;
+border-bottom:1px solid #222;
+}
+
+nav a{
+color:#ccc;
+text-decoration:none;
+margin-right:25px;
+font-size:14px;
+}
+
+nav a:hover{
+color:#fff;
+}
+
+/* CONTENT */
+.content{
+display:flex;
+padding:60px 80px;
+}
+
+.form-box{
+width:400px;
+}
+
+h2{
+margin-bottom:30px;
+font-weight:600;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+background:#181818;
+border:1px solid #333;
+color:#fff;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#ff3c00;
+border:none;
+color:#fff;
+font-weight:600;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff2200;
+}
+
+.link{
+margin-top:15px;
+font-size:14px;
+color:#aaa;
+}
+
+.link a{
+color:#ff3c00;
+text-decoration:none;
+}
+
+#msg{
+margin-top:15px;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+USANDO O CODIGO "LOIRO10" VOCÊ GARANTE 20% DE DESCONTO!
+</div>
+
+<header>
+<div class="left-area"></div>
+
+<div class="logo">
+<img src="IMG/image.png">
+</div>
+
+<div class="right-area"></div>
+</header>
+
+<nav>
+<a href="index.html">Início</a>
+<a href="produtos.html">Produtos</a>
+</nav>
+
+<div class="content">
+<div class="form-box">
+
+<h2>Criar nova conta</h2>
+
+<input type="text" id="nome" placeholder="Nome">
+<input type="text" id="sobrenome" placeholder="Sobrenome">
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="senha" placeholder="Senha">
+
+<button id="registerBtn">Criar Conta</button>
+
+<div class="link">
+Já possui conta? <a href="login.html">Fazer login</a>
+</div>
+
+<p id="msg"></p>
+
+</div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, updateProfile } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDXlaKYpZVwe4EzPRXHs4p1Gj6D3j56WCE",
+  authDomain: "loiro-imports.firebaseapp.com",
+  projectId: "loiro-imports",
+  storageBucket: "loiro-imports.firebasestorage.app",
+  messagingSenderId: "622084262685",
+  appId: "1:622084262685:web:32e3922b223c1afbd1eff4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const msg = document.getElementById("msg");
+
+document.getElementById("registerBtn").addEventListener("click", async () => {
+
+const nome = document.getElementById("nome").value.trim();
+const sobrenome = document.getElementById("sobrenome").value.trim();
+const email = document.getElementById("email").value.trim();
+const senha = document.getElementById("senha").value;
+
+if(!nome || !sobrenome || !email || !senha){
+msg.style.color="red";
+msg.innerText="Preencha todos os campos.";
+return;
+}
+
+try{
+
+const userCredential = await createUserWithEmailAndPassword(auth,email,senha);
+
+await updateProfile(userCredential.user,{
+displayName: nome + " " + sobrenome
+});
+
+window.location.href="index.html";
+
+}catch(error){
+
+msg.style.color="red";
+
+if(error.code==="auth/email-already-in-use"){
+msg.innerText="Email já está em uso.";
+}
+else if(error.code==="auth/weak-password"){
+msg.innerText="Senha deve ter no mínimo 6 caracteres.";
+}
+else if(error.code==="auth/invalid-email"){
+msg.innerText="Email inválido.";
+}
+else{
+msg.innerText="Erro ao criar conta.";
+}
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
